@@ -4,11 +4,17 @@ import { ValidationError } from '../../../src/exceptions/app-error.js';
 
 const NOW = new Date('2026-11-19T00:00:00Z');
 
-const build = ({ declarationRows = [], reportRows = [], dayRows = [] } = {}) => {
+const build = ({
+  declarationRows = [],
+  reportRows = [],
+  correspondenceRows = [],
+  dayRows = [],
+} = {}) => {
   const statsRepository = {
     countActiveUsers: vi.fn(async () => 4),
     declarationsByTypeAndStatus: vi.fn(async () => declarationRows),
     reportsByStatus: vi.fn(async () => reportRows),
+    correspondencesByStatus: vi.fn(async () => correspondenceRows),
     declarationsPerDay: vi.fn(async () => dayRows),
   };
   const service = createStatsService({ statsRepository, clock: () => NOW });
@@ -45,7 +51,7 @@ describe('createStatsService', () => {
     ).rejects.toBeInstanceOf(ValidationError);
   });
 
-  it('summarizes declarations by type and status, and reads matches and recovered from them', async () => {
+  it('summarizes declarations by type and status, and reads recovered from them', async () => {
     const { service } = build({
       declarationRows: [
         { _id: { type: 'lost', status: 'pending' }, count: 2 },
@@ -60,7 +66,6 @@ describe('createStatsService', () => {
     expect(declarations.byType).toEqual({ lost: 2, found: 4 });
     expect(declarations.byStatus.pending).toBe(2);
     expect(declarations.byStatus.hidden).toBe(0);
-    expect(declarations.matches).toBe(1);
     expect(declarations.recovered).toBe(3);
   });
 
@@ -73,6 +78,20 @@ describe('createStatsService', () => {
 
     expect(reports.total).toBe(2);
     expect(reports.byStatus).toEqual({ open: 2, treated: 0, dismissed: 0 });
+  });
+
+  it('counts the correspondences by status', async () => {
+    const { service } = build({
+      correspondenceRows: [
+        { _id: 'proposed', count: 2 },
+        { _id: 'resolved', count: 1 },
+      ],
+    });
+
+    const { correspondences } = await service.dashboard({});
+
+    expect(correspondences.total).toBe(3);
+    expect(correspondences.byStatus).toMatchObject({ proposed: 2, resolved: 1, refused: 0 });
   });
 
   it('turns the daily rows into a timeline', async () => {

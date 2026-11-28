@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Declaration } from '../../../src/models/declarations/declaration.model.js';
 import { Report } from '../../../src/models/admin/report.model.js';
+import { Correspondence } from '../../../src/models/matching/correspondence.model.js';
 import { User } from '../../../src/models/users/user.model.js';
 import { buildTestApp } from '../../helpers/build-test-app.js';
 import { clearTestDb, connectTestDb, disconnectTestDb } from '../../helpers/test-db.js';
@@ -70,7 +71,7 @@ describe('admin statistics (real database)', () => {
 
   beforeAll(async () => {
     await connectTestDb();
-    await Promise.all([User.init(), Declaration.init(), Report.init()]);
+    await Promise.all([User.init(), Declaration.init(), Report.init(), Correspondence.init()]);
     ctx = buildTestApp();
   });
 
@@ -106,9 +107,19 @@ describe('admin statistics (real database)', () => {
     expect(res.body.declarations.total).toBe(3);
     expect(res.body.declarations.byType).toEqual({ lost: 2, found: 1 });
     expect(res.body.declarations.byStatus).toMatchObject({ pending: 2, matched: 1, deleted: 0 });
-    expect(res.body.declarations.matches).toBe(1);
     expect(res.body.reports.total).toBe(2);
     expect(res.body.reports.byStatus).toEqual({ open: 1, treated: 1, dismissed: 0 });
+  });
+
+  it('counts correspondences even when no declaration has the matched status', async () => {
+    const lost = await declare(sara);
+    const found = await declare(sara, { type: 'found' });
+    await Correspondence.create({ lost: lost._id, found: found._id });
+
+    const res = await get();
+
+    expect(res.body.correspondences.total).toBe(1);
+    expect(res.body.correspondences.byStatus.proposed).toBe(1);
   });
 
   it('gives a timeline of declarations created per day within the range', async () => {

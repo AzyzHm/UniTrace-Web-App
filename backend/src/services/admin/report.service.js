@@ -84,6 +84,7 @@ export function createReportService({
       await eventBus.emit(EVENTS.REPORT_TREATED, {
         reportId: String(reportId),
         declarationId: String(report.declaration),
+        reporterId: String(report.reporter),
         status,
       });
 

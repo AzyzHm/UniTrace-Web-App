@@ -5,6 +5,7 @@ import { buildDeclarations } from './declarations.js';
 import { buildSearch } from './search.js';
 import { buildUsers } from './users.js';
 import { buildMatching } from './matching.js';
+import { buildNotifications } from './notifications.js';
 
 // Default logger so the container can be built in tests without one.
 const silentLogger = { error() {}, warn() {}, info() {}, debug() {} };
@@ -22,6 +23,7 @@ export function createContainer({ config, logger = silentLogger, clock, override
   const declarations = buildDeclarations({ config, common, use });
   const search = buildSearch({ common, use });
   const matching = buildMatching({ common, declarations, use });
+  buildNotifications({ common, matching });
   const admin = buildAdmin({ common, auth, declarations, use });
 
   // Frozen, and limited to what the app and the tests need: the services, the auth middleware
