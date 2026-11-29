@@ -13,6 +13,7 @@ const DOC_FILES = [
   'declarations.yml',
   'matching-api.yml',
   'search.yml',
+  'admin.yml',
 ];
 
 const toGlobPath = (file) => path.join(DOCS_DIR, file).split(path.sep).join('/');
@@ -26,7 +27,7 @@ const definition = {
       'REST API of **UniTrace**, the lost and found platform of a university campus.',
       '',
       'This page documents the **health check, authentication, users, declarations, matching,',
-      'notifications and search**. Administration is not documented here yet.',
+      'notifications, search, reports, administration and statistics**.',
       '',
       '### Try it',
       '1. Open `POST /api/v1/auth/login`, click **Try it out** and send a seeded account',
@@ -82,6 +83,20 @@ const definition = {
       name: 'Saved searches',
       description:
         'Search criteria a user keeps to find again later: save, list and delete. At most 20 per user.',
+    },
+    {
+      name: 'Reports',
+      description:
+        'Any logged-in user can report a declaration that looks wrong. One open report per declaration and user.',
+    },
+    {
+      name: 'Administration',
+      description:
+        'Admin only: treat reports, hide, restore or delete declarations, list and delete users.',
+    },
+    {
+      name: 'Statistics',
+      description: 'Admin only: counts for the dashboard.',
     },
   ],
 };

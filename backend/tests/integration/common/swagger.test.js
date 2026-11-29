@@ -31,6 +31,9 @@ describe('API documentation', () => {
         '/api/v1/search/saved/{id}',
         '/api/v1/correspondences/{id}/accept',
         '/api/v1/notifications/read-all',
+        '/api/v1/reports',
+        '/api/v1/admin/reports/{id}',
+        '/api/v1/admin/stats',
       ]),
     );
     expect(swaggerSpec.components.securitySchemes.bearerAuth).toBeDefined();
