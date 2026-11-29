@@ -1,0 +1,56 @@
+name: Documentation issue
+description: Something in the documentation is wrong, missing or outdated.
+title: '[Docs]: '
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the documentation accurate. Search the existing issues first to avoid duplicates.
+  - type: dropdown
+    id: location
+    attributes:
+      label: Where is the problem?
+      options:
+        - README files
+        - Swagger / OpenAPI docs (/api-docs)
+        - Postman collection
+        - CONTRIBUTING, SECURITY or CODE_OF_CONDUCT
+        - Code comments
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link or file path
+      description: The page, file or endpoint concerned.
+      placeholder: backend/src/docs/auth.yml, POST /api/v1/auth/login
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of problem
+      options:
+        - Wrong information
+        - Missing information
+        - Outdated information
+        - Broken link
+        - Unclear wording
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What is wrong, and what should it say instead?
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues and this problem is not reported yet.
+          required: true

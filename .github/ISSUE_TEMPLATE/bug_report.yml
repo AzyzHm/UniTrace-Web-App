@@ -1,0 +1,80 @@
+name: Bug report
+description: Something does not work as expected.
+title: '[Bug]: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Search the existing issues first to avoid duplicates.
+
+        **Security vulnerabilities must not be reported here.** Follow [SECURITY.md](https://github.com/AzyzHm/UniTrace-Web-App/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What is the bug?
+      placeholder: Logging in with a valid account returns a 500 error.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact steps, requests or payloads that trigger the bug.
+      placeholder: |
+        1. Send POST /api/v1/auth/login with ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include the status code and the error body if there is one.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the application is affected?
+      options:
+        - Authentication
+        - Users
+        - Declarations and pictures
+        - Matching
+        - Notifications
+        - Search
+        - Reports and administration
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant server logs or error output. Remove any token, password or personal data.
+      render: shell
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, operating system, and the commit or branch you used.
+      placeholder: Node.js 24.1, Windows 11, main at a1b2c3d
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues and this bug is not reported yet.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true

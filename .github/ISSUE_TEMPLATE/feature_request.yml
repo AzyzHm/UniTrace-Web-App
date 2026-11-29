@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest a new feature or an improvement.
+title: '[Feature]: '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Search the existing issues first to avoid duplicates.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem does this feature solve? Who is affected?
+      placeholder: When I lose an item, I have to come back every day to check for new found items.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should the feature do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other solutions or workarounds you thought about.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the application does it concern?
+      options:
+        - Authentication
+        - Users
+        - Declarations and pictures
+        - Matching
+        - Notifications
+        - Search
+        - Reports and administration
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I searched the existing issues and this feature is not requested yet.
+          required: true
+        - label: I would like to open a pull request for this feature.
