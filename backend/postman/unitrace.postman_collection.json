@@ -1,0 +1,1865 @@
+{
+  "info": {
+    "name": "UniTrace API",
+    "description": "Every route of the UniTrace backend (docs: /api-docs). Run \"Auth / 4. Login\" first: it stores the access token in accessToken, and every request sends it. Run \"Administration / Login as admin\" to fill adminToken for the Administration folder. The refresh cookie is kept by the Postman cookie jar. Ids (declarationId, correspondenceId, notificationId, savedId, reportId, userId) are stored by the requests that create or list them. The seeded accounts use SEED_PASSWORD: change password and adminPassword if yours differs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "email", "value": "sara.k@isamm.uma.tn" },
+    { "key": "password", "value": "Passw0rdDemo" },
+    { "key": "adminEmail", "value": "admin@isamm.uma.tn" },
+    { "key": "adminPassword", "value": "Passw0rdDemo" },
+    { "key": "accessToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "declarationId", "value": "" },
+    { "key": "correspondenceId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "savedId", "value": "" },
+    { "key": "reportId", "value": "" },
+    { "key": "searchDeclarationId", "value": "" },
+    { "key": "pageIds", "value": "[]" },
+    { "key": "rateCount", "value": "0" },
+    { "key": "filtersBody", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+            "auth": { "type": "noauth" },
+            "description": "Outside /api/v1. No authentication."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "Run \"4. Login\" first: every other folder sends {{accessToken}}.",
+      "item": [
+        {
+          "name": "1. Register",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"new.student\",\n  \"email\": \"new.student@isamm.uma.tn\",\n  \"phone\": \"+21655000009\",\n  \"password\": \"Passw0rdDemo\",\n  \"confirmPassword\": \"Passw0rdDemo\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "The email must use an allowed university domain. phone is optional. Answers 201, or 409 if the email or username is taken."
+          }
+        },
+        {
+          "name": "2. Verify email",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "verify-email"]
+            },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.student@isamm.uma.tn\",\n  \"code\": \"123456\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Without AgentMail, the code is printed in the server console."
+          }
+        },
+        {
+          "name": "3. Resend verification",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/resend-verification",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "resend-verification"]
+            },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.student@isamm.uma.tn\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "4. Login",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Stores the access token (15 minutes) in accessToken. The refreshToken cookie (30 days, Path=/api/v1/auth) is kept by the Postman cookie jar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Refresh",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            },
+            "auth": { "type": "noauth" },
+            "description": "No body. Uses the refreshToken cookie set by login and stores the new access token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Logout",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            },
+            "auth": { "type": "noauth" },
+            "description": "No body. Revokes the refreshToken cookie. Answers 204."
+          }
+        },
+        {
+          "name": "7. Forgot password",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "forgot-password"]
+            },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Always answers 200, so it does not reveal whether the account exists."
+          }
+        },
+        {
+          "name": "8. Reset password",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "reset-password"]
+            },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"code\": \"123456\",\n  \"newPassword\": \"NewPassw0rd1\",\n  \"confirmPassword\": \"NewPassw0rd1\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me"]
+            }
+          }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+21655000010\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Send at least one of username, email, phone. phone: null clears it."
+          }
+        },
+        {
+          "name": "Change my password",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me", "password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"NewPassw0rd1\",\n  \"confirmPassword\": \"NewPassw0rd1\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Delete my account",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Permanent. Answers 204."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Declarations",
+      "item": [
+        {
+          "name": "Create declaration (JSON)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Black Nike backpack\",\n  \"type\": \"lost\",\n  \"description\": \"Black Nike backpack with a red keychain, lost Monday afternoon.\",\n  \"date\": \"2026-10-20\",\n  \"location\": \"Main library, 2nd floor\",\n  \"category\": \"wallet_bag\",\n  \"attributes\": {\n    \"brand\": \"Nike\",\n    \"color\": \"black\"\n  },\n  \"privateInfo\": \"Physics notebook inside with my name on page 1\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "type is lost or found. Stores the new id in declarationId. Matching runs right after."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('declarationId', pm.response.json().declaration.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create declaration (with picture)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations"]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Black Nike backpack", "type": "text" },
+                { "key": "type", "value": "lost", "type": "text" },
+                {
+                  "key": "description",
+                  "value": "Black Nike backpack with a red keychain, lost Monday afternoon.",
+                  "type": "text"
+                },
+                { "key": "date", "value": "2026-10-20", "type": "text" },
+                { "key": "location", "value": "Main library, 2nd floor", "type": "text" },
+                { "key": "category", "value": "wallet_bag", "type": "text" },
+                {
+                  "key": "attributes",
+                  "value": "{\"brand\":\"Nike\",\"color\":\"black\"}",
+                  "type": "text"
+                },
+                {
+                  "key": "privateInfo",
+                  "value": "Physics notebook inside with my name on page 1",
+                  "type": "text"
+                },
+                { "key": "picture", "type": "file", "src": [] }
+              ]
+            },
+            "description": "Pick a jpeg, png or webp file (max 5 MB) in the picture field. attributes is a JSON string."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('declarationId', pm.response.json().declaration.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my declarations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations/mine?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations", "mine"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "type", "value": "lost", "disabled": true },
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "disabled": true,
+                  "description": "pending, matched, resolved, expired or hidden"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get declaration",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations/{{declarationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations", "{{declarationId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update declaration",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations/{{declarationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations", "{{declarationId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Black Nike backpack, red keychain\",\n  \"location\": \"Library, 1st floor\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Send at least one of title, description, date, location, category, attributes."
+          }
+        },
+        {
+          "name": "Change status",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations/{{declarationId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations", "{{declarationId}}", "status"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Only the moves allowed by the status workflow are accepted, otherwise 409."
+          }
+        },
+        {
+          "name": "Delete declaration",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations/{{declarationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations", "{{declarationId}}"]
+            },
+            "description": "Soft delete. Answers 204."
+          }
+        },
+        {
+          "name": "Get picture",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations/{{declarationId}}/picture",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations", "{{declarationId}}", "picture"]
+            }
+          }
+        },
+        {
+          "name": "Set or replace picture",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations/{{declarationId}}/picture",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations", "{{declarationId}}", "picture"]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "picture", "type": "file", "src": [] }]
+            },
+            "description": "jpeg, png or webp, max 5 MB."
+          }
+        },
+        {
+          "name": "Remove picture",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/declarations/{{declarationId}}/picture",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "declarations", "{{declarationId}}", "picture"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matching",
+      "item": [
+        {
+          "name": "List my correspondences",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/correspondences/me?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "correspondences", "me"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "proposed", "disabled": true }
+              ]
+            },
+            "description": "Best score first. status can be proposed, accepted, refused, to_verify, resolved or closed."
+          }
+        },
+        {
+          "name": "List correspondences of a declaration",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/correspondences/declaration/{{declarationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "correspondences", "declaration", "{{declarationId}}"]
+            },
+            "description": "Owner or admin only. Sorted by global score, best first. Stores the first match id in correspondenceId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().items;",
+                  "if (items && items.length) pm.collectionVariables.set('correspondenceId', items[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rematch a declaration",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/correspondences/declaration/{{declarationId}}/rematch",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "correspondences",
+                "declaration",
+                "{{declarationId}}",
+                "rematch"
+              ]
+            },
+            "description": "No body. Owner or admin only. Recomputes the matches of the declaration now."
+          }
+        },
+        {
+          "name": "Get correspondence (with history)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/correspondences/{{correspondenceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "correspondences", "{{correspondenceId}}"]
+            },
+            "description": "Score breakdown, history of events, and the other user's contact once both accepted."
+          }
+        },
+        {
+          "name": "Accept",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/correspondences/{{correspondenceId}}/accept",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "correspondences", "{{correspondenceId}}", "accept"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"optional, 500 characters max\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "The match becomes accepted when both sides accept. A declaration can have only one accepted match at a time."
+          }
+        },
+        {
+          "name": "Refuse",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/correspondences/{{correspondenceId}}/refuse",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "correspondences", "{{correspondenceId}}", "refuse"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"The keychain is different\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Ask for verification",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/correspondences/{{correspondenceId}}/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "correspondences", "{{correspondenceId}}", "verify"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Can you describe what is inside?\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Confirm recovery (my side)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/correspondences/{{correspondenceId}}/recover",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "correspondences", "{{correspondenceId}}", "recover"]
+            },
+            "description": "No body. Each owner confirms for their own declaration. The match becomes resolved when both did."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List my notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "unreadOnly", "value": "true", "disabled": true }
+              ]
+            },
+            "description": "The response includes the number of unread notifications. Stores the first notification id in notificationId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().items;",
+                  "if (items && items.length) pm.collectionVariables.set('notificationId', items[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark notification as read",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "{{notificationId}}", "read"]
+            },
+            "description": "No body."
+          }
+        },
+        {
+          "name": "Mark all as read",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/read-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "read-all"]
+            },
+            "description": "No body. Answers 204."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search declarations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/declarations?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "search", "declarations"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "sac noir",
+                  "disabled": true,
+                  "description": "Text query, at least 2 characters"
+                },
+                {
+                  "key": "type",
+                  "value": "lost",
+                  "disabled": true,
+                  "description": "lost or found"
+                },
+                { "key": "category", "value": "wallet_bag", "disabled": true },
+                {
+                  "key": "status",
+                  "value": "pending,matched",
+                  "disabled": true,
+                  "description": "Comma separated. Default pending,matched. hidden and deleted are reserved to admins"
+                },
+                { "key": "location", "value": "Library", "disabled": true },
+                { "key": "color", "value": "black", "disabled": true },
+                { "key": "dateFrom", "value": "2026-01-01", "disabled": true },
+                { "key": "dateTo", "value": "2026-12-31", "disabled": true },
+                { "key": "hasPhoto", "value": "true", "disabled": true },
+                {
+                  "key": "sort",
+                  "value": "date_desc",
+                  "disabled": true,
+                  "description": "date_desc (default), date_asc, createdAt_desc, createdAt_asc, relevance (needs q)"
+                },
+                {
+                  "key": "facets",
+                  "value": "category,type",
+                  "disabled": true,
+                  "description": "At most 3, comma separated"
+                },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Every filter is optional and combined with AND. Enable the ones you need. Never returns privateInfo or the owner. Limited to 50 requests per minute (429 + Retry-After)."
+          }
+        },
+        {
+          "name": "Get filter values",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/filters",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "search", "filters"]
+            },
+            "description": "Values of the filter lists, with French labels. Admins also get hidden and deleted."
+          }
+        },
+        {
+          "name": "Save a search",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/saved",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "search", "saved"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"My black bag\",\n  \"q\": \"sac noir\",\n  \"type\": \"lost\",\n  \"category\": \"wallet_bag\",\n  \"hasPhoto\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "At least one criterion (q, type, category, location, color, dateFrom, dateTo, hasPhoto). sort, page and limit are refused. Stores the new id in savedId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('savedId', pm.response.json().savedSearch.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my saved searches",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/saved",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "search", "saved"]
+            },
+            "description": "Newest first."
+          }
+        },
+        {
+          "name": "Delete a saved search",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/saved/{{savedId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "search", "saved", "{{savedId}}"]
+            },
+            "description": "Answers 204. Someone else's saved search answers 404, never 403."
+          }
+        },
+        {
+          "name": "Read one declaration",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/{{declarationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "search", "{{declarationId}}"]
+            },
+            "description": "Public view of a declaration found by the search: no privateInfo, no owner."
+          }
+        },
+        {
+          "name": "Test scenarios",
+          "description": "Automated checks for the search. Log in first with \"Auth / 4. Login\" and \"Administration / Login as admin\", then run this folder with the Collection Runner. Needs the data of `npm run seed` (and `npm run seed:search` for the speed test). Run scenario 11 on its own, 51 iterations, and scenario 16 twice in a row. Scenario 17 creates a saved search and 22 deletes it, so the account ends as it started.",
+          "item": [
+            {
+              "name": "1. Search without filter",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "const b = pm.response.json();",
+                      "pm.test('at most 20 results, newest first', () => { pm.expect(b.data.length).to.be.at.most(20); const d = b.data.map(x => new Date(x.date)); pm.expect(d).to.eql([...d].sort((a, b) => b - a)); });",
+                      "pm.test('default status and sort', () => { pm.expect(b.appliedFilters.status).to.eql(['pending', 'matched']); pm.expect(b.sort).to.eql({ field: 'date', order: 'desc' }); });",
+                      "pm.test('no private data', () => { const t = pm.response.text(); pm.expect(t).to.not.include('privateInfo'); pm.expect(t).to.not.include('\"owner\"'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2. Search with every filter",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?q=sac&type=found&category=wallet_bag&location=Library&color=black&dateFrom=2026-01-01&dateTo=2026-12-31&hasPhoto=false&sort=relevance",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [
+                    { "key": "q", "value": "sac" },
+                    { "key": "type", "value": "found" },
+                    { "key": "category", "value": "wallet_bag" },
+                    { "key": "location", "value": "Library" },
+                    { "key": "color", "value": "black" },
+                    { "key": "dateFrom", "value": "2026-01-01" },
+                    { "key": "dateTo", "value": "2026-12-31" },
+                    { "key": "hasPhoto", "value": "false" },
+                    { "key": "sort", "value": "relevance" }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "const f = pm.response.json().appliedFilters;",
+                      "pm.test('appliedFilters echoes the query', () => pm.expect(f).to.include({ q: 'sac', type: 'found', category: 'wallet_bag', location: 'Library', color: 'black', hasPhoto: false }));",
+                      "pm.test('dates are applied', () => { pm.expect(f.dateFrom).to.be.a('string'); pm.expect(f.dateTo).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3. Text query alone",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?q=sac%20noir",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [{ "key": "q", "value": "sac%20noir" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('default sort stays date_desc', () => pm.expect(pm.response.json().sort.field).to.eql('date'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4. Relevance without q",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?sort=relevance",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [{ "key": "sort", "value": "relevance" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('error code is RELEVANCE_REQUIRES_Q', () => pm.expect(pm.response.json().error.code).to.eql('RELEVANCE_REQUIRES_Q'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "5. Date range",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?dateFrom=2026-10-01&dateTo=2026-10-31",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [
+                    { "key": "dateFrom", "value": "2026-10-01" },
+                    { "key": "dateTo", "value": "2026-10-31" }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('every result is inside the range', () => pm.response.json().data.forEach(d => { const t = new Date(d.date).getTime(); pm.expect(t).to.be.within(Date.parse('2026-10-01T00:00:00Z'), Date.parse('2026-10-31T23:59:59.999Z')); }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "6. No result",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?q=zzzzqqqq",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [{ "key": "q", "value": "zzzzqqqq" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "const b = pm.response.json();",
+                      "pm.test('empty page flagged', () => { pm.expect(b.data).to.eql([]); pm.expect(b.pagination.total).to.eql(0); pm.expect(b.noResults).to.eql(true); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "7. Pagination (3 pages, no duplicate)",
+              "item": [
+                {
+                  "name": "7a. Page 1",
+                  "request": {
+                    "method": "GET",
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/search/declarations?limit=5&page=1",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "v1", "search", "declarations"],
+                      "query": [
+                        { "key": "limit", "value": "5" },
+                        { "key": "page", "value": "1" }
+                      ]
+                    }
+                  },
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                          "const b = pm.response.json();",
+                          "pm.test('first page', () => { pm.expect(b.pagination.hasPrev).to.eql(false); pm.expect(b.pagination.hasNext).to.eql(b.pagination.totalPages > 1); });",
+                          "pm.collectionVariables.set('pageIds', JSON.stringify(b.data.map(d => d.id)));"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "7b. Page 2",
+                  "request": {
+                    "method": "GET",
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/search/declarations?limit=5&page=2",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "v1", "search", "declarations"],
+                      "query": [
+                        { "key": "limit", "value": "5" },
+                        { "key": "page", "value": "2" }
+                      ]
+                    }
+                  },
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                          "const b = pm.response.json();",
+                          "pm.test('second page has a previous one', () => pm.expect(b.pagination.hasPrev).to.eql(true));",
+                          "const seen = JSON.parse(pm.collectionVariables.get('pageIds'));",
+                          "pm.test('no duplicate with page 1', () => b.data.forEach(d => pm.expect(seen).to.not.include(d.id)));",
+                          "pm.collectionVariables.set('pageIds', JSON.stringify(seen.concat(b.data.map(d => d.id))));"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "7c. Page 3",
+                  "request": {
+                    "method": "GET",
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/search/declarations?limit=5&page=3",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "v1", "search", "declarations"],
+                      "query": [
+                        { "key": "limit", "value": "5" },
+                        { "key": "page", "value": "3" }
+                      ]
+                    }
+                  },
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                          "const b = pm.response.json();",
+                          "const seen = JSON.parse(pm.collectionVariables.get('pageIds'));",
+                          "pm.test('no duplicate with pages 1 and 2', () => b.data.forEach(d => pm.expect(seen).to.not.include(d.id)));"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "8. Unknown parameter",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?foo=bar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [{ "key": "foo", "value": "bar" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('error code is INVALID_QUERY', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_QUERY'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "9. Invalid parameter (limit=999)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?limit=999",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [{ "key": "limit", "value": "999" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('error code is INVALID_QUERY', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_QUERY'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "10. Not authenticated",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"]
+                },
+                "auth": { "type": "noauth" }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 401', () => pm.response.to.have.status(401));",
+                      "pm.test('error code is UNAUTHENTICATED', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHENTICATED'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "11. Rate limit (run 51 times)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Run this request with the Collection Runner, 51 iterations. The 51st answer must be a 429.",
+                      "const n = Number(pm.collectionVariables.get('rateCount') || 0) + 1;",
+                      "pm.collectionVariables.set('rateCount', n);",
+                      "if (n <= 50) { pm.test('request ' + n + ' is allowed', () => pm.response.to.have.status(200)); }",
+                      "else { pm.test('request ' + n + ' is limited', () => { pm.response.to.have.status(429); pm.expect(pm.response.headers.get('Retry-After')).to.exist; pm.expect(pm.response.json().error.code).to.eql('RATE_LIMITED'); }); pm.collectionVariables.set('rateCount', 0); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12. User asks for hidden",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?status=hidden",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [{ "key": "status", "value": "hidden" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('error code is STATUS_FORBIDDEN', () => pm.expect(pm.response.json().error.code).to.eql('STATUS_FORBIDDEN'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "13. Admin asks for hidden",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/declarations?status=hidden,deleted,pending",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "declarations"],
+                  "query": [{ "key": "status", "value": "hidden,deleted,pending" }]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('statuses are applied', () => pm.expect(pm.response.json().appliedFilters.status).to.eql(['hidden', 'deleted', 'pending']));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14. Filters (user)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/filters",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "filters"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "const b = pm.response.json();",
+                      "pm.test('shape', () => pm.expect(Object.keys(b)).to.eql(['type', 'categories', 'locations', 'colors', 'statuses', 'hasPhoto']));",
+                      "pm.test('no hidden or deleted', () => pm.expect(b.statuses.map(s => s.key)).to.eql(['pending', 'matched', 'resolved', 'expired']));",
+                      "pm.test('French labels', () => pm.expect(b.type[0].label).to.eql('Perdu'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "15. Filters (admin)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/filters",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "filters"]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('the six statuses', () => pm.expect(pm.response.json().statuses.map(s => s.key)).to.eql(['pending', 'matched', 'resolved', 'expired', 'hidden', 'deleted']));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "16. Filters cache (run twice)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/filters",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "filters"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "// The second call must not query the database: compare the response times in the Runner, or",
+                      "// look at the MongoDB profiler / logs. Both calls must return the same body.",
+                      "const body = pm.response.text();",
+                      "const previous = pm.collectionVariables.get('filtersBody');",
+                      "if (previous) { pm.test('second call returns the same body', () => pm.expect(body).to.eql(previous)); pm.collectionVariables.unset('filtersBody'); }",
+                      "else { pm.collectionVariables.set('filtersBody', body); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "17. Save a search",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved"]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"My black bag\",\n  \"q\": \"  sac noir \",\n  \"type\": \"lost\",\n  \"category\": \"wallet_bag\",\n  \"hasPhoto\": false\n}",
+                  "options": { "raw": { "language": "json" } }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "const s = pm.response.json().savedSearch;",
+                      "pm.test('criteria are stored and trimmed', () => pm.expect(s.criteria).to.eql({ q: 'sac noir', type: 'lost', category: 'wallet_bag', hasPhoto: false }));",
+                      "pm.test('no owner in the answer', () => pm.expect(pm.response.text()).to.not.include('owner'));",
+                      "pm.collectionVariables.set('savedId', s.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "18. Save without any criterion",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved"]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Nothing to watch\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('error code is VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));",
+                      "pm.test('says a criterion is required', () => pm.expect(pm.response.text()).to.include('at least one search criterion'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "19. Save with invalid values",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved"]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"q\": \"a\",\n  \"type\": \"stolen\",\n  \"sort\": \"relevance\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "const fields = pm.response.json().error.details.map(d => d.field).sort();",
+                      "pm.test('q (1 character), type (unknown) and sort (not a criterion) are refused', () => pm.expect(fields).to.eql(['q', 'sort', 'type']));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "20. List my saved searches",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "const b = pm.response.json();",
+                      "pm.test('the search of scenario 17 is listed', () => pm.expect(b.data.map(s => s.id)).to.include(pm.collectionVariables.get('savedId')));",
+                      "pm.test('newest first', () => { const t = b.data.map(s => new Date(s.createdAt).getTime()); pm.expect(t).to.eql([...t].sort((x, y) => y - x)); });",
+                      "pm.test('no owner in the answer', () => pm.expect(pm.response.text()).to.not.include('owner'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "21. Delete a saved search of someone else (admin tries the id of the user)",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved/{{savedId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved", "{{savedId}}"]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404, never 403', () => pm.response.to.have.status(404));",
+                      "pm.test('error code is NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "22. Delete my saved search",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved/{{savedId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved", "{{savedId}}"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('status is 204', () => pm.response.to.have.status(204));"]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "23. Delete it again",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved/{{savedId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved", "{{savedId}}"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('status is 404', () => pm.response.to.have.status(404));"]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "24. Delete with an invalid id",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved/not-an-id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved", "not-an-id"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('error code is VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "25. Get one declaration",
+              "item": [
+                {
+                  "name": "25a. Find an id (search, limit 1)",
+                  "request": {
+                    "method": "GET",
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/search/declarations?limit=1",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "v1", "search", "declarations"],
+                      "query": [{ "key": "limit", "value": "1" }]
+                    }
+                  },
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                          "const b = pm.response.json();",
+                          "pm.test('the seed has at least one declaration', () => pm.expect(b.data.length).to.eql(1));",
+                          "pm.collectionVariables.set('searchDeclarationId', b.data[0].id);"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "25b. GET /search/:id",
+                  "request": {
+                    "method": "GET",
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/search/{{searchDeclarationId}}",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "v1", "search", "{{searchDeclarationId}}"]
+                    }
+                  },
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                          "const d = pm.response.json().declaration;",
+                          "pm.test('same declaration as the search result', () => pm.expect(d.id).to.eql(pm.collectionVariables.get('searchDeclarationId')));",
+                          "pm.test('public shape', () => pm.expect(Object.keys(d)).to.include.members(['id', 'title', 'type', 'description', 'category', 'attributes', 'status', 'date', 'location']));",
+                          "pm.test('no private data', () => { const t = pm.response.text(); pm.expect(t).to.not.include('privateInfo'); pm.expect(t).to.not.include('\"owner\"'); });"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "26. Get one: unknown id",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/650000000000000000000999",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "650000000000000000000999"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                      "pm.test('error code is NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "27. Get one: invalid id",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/not-an-id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "not-an-id"]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('error code is VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "28. Get one / saved: not authenticated",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search/saved",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "search", "saved"]
+                },
+                "auth": { "type": "noauth" }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 401', () => pm.response.to.have.status(401));",
+                      "pm.test('error code is UNAUTHENTICATED', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHENTICATED'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Report a declaration",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "reports"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"declarationId\": \"{{declarationId}}\",\n  \"reason\": \"duplicate\",\n  \"comment\": \"Same bag posted twice\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Any logged-in user, but not on their own declaration (403), and once per declaration (409). reason is false_declaration, inappropriate_content, duplicate, incorrect_information or other. Stores the new id in reportId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('reportId', pm.response.json().report.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Administration",
+      "description": "Every route needs an admin account: regular users get 403. Each moderation and deletion needs a reason of 3 to 500 characters, written to the audit log.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Run this first. It stores the admin token in adminToken, which every request of this folder sends."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adminToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "users"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Maximum limit is 50. Stores the first regular user that is not deleted in userId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const user = pm.response.json().users.find((u) => u.role === 'user' && !u.deletedAt);",
+                  "if (user) pm.collectionVariables.set('userId', user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete user (reason required)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "users", "{{userId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Repeated spam\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Permanent: the account is anonymized, its sessions revoked and its declarations cleaned up. Answers 204. 409 for yourself or another admin."
+          }
+        },
+        {
+          "name": "List open reports",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "reports"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Oldest first. Maximum limit is 50. Stores the first report id in reportId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const reports = pm.response.json().reports;",
+                  "if (reports && reports.length) pm.collectionVariables.set('reportId', reports[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Treat report",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports/{{reportId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "reports", "{{reportId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"treated\",\n  \"resolution\": \"Duplicate removed\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "status is treated or dismissed. resolution is optional (3 to 500 characters). 409 if already closed."
+          }
+        },
+        {
+          "name": "Hide declaration",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/declarations/{{declarationId}}/hide",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "declarations", "{{declarationId}}", "hide"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Looks like a fake listing\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Hidden from everyone except the owner and admins. 409 if already hidden."
+          }
+        },
+        {
+          "name": "Restore declaration",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/declarations/{{declarationId}}/restore",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "declarations", "{{declarationId}}", "restore"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Checked, it is fine\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Back to the status it had before. 409 if it is not hidden."
+          }
+        },
+        {
+          "name": "Delete declaration (reason required)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/declarations/{{declarationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "declarations", "{{declarationId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Offensive content\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Deletes it and clears its private information. Answers 204."
+          }
+        },
+        {
+          "name": "Statistics dashboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "stats"],
+              "query": [
+                { "key": "from", "value": "2026-11-01T00:00:00Z", "disabled": true },
+                { "key": "to", "value": "2026-11-30T00:00:00Z", "disabled": true }
+              ]
+            },
+            "description": "Without from and to, the last 30 days are used. The range can be at most 366 days."
+          }
+        }
+      ]
+    }
+  ]
+}
