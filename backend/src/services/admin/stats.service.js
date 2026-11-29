@@ -1,6 +1,7 @@
 import { DECLARATION_STATUS_VALUES } from '../../constants/declarations/declaration-status.js';
 import { DECLARATION_TYPE_VALUES } from '../../constants/declarations/declaration-types.js';
 import { REPORT_STATUS_VALUES } from '../../constants/admin/report-status.js';
+import { CORRESPONDENCE_STATUS_VALUES } from '../../constants/matching/correspondence.js';
 import { ValidationError } from '../../exceptions/app-error.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -27,14 +28,13 @@ function summarizeDeclarations(rows) {
     total,
     byType,
     byStatus,
-    // Placeholders until the matching domain sets these statuses.
-    matches: byStatus.matched,
     recovered: byStatus.resolved,
   };
 }
 
-function summarizeReports(rows) {
-  const byStatus = zeroed(REPORT_STATUS_VALUES);
+// Used for reports and correspondences: both are rows of { _id: status, count }.
+function summarizeByStatus(rows, statuses) {
+  const byStatus = zeroed(statuses);
   let total = 0;
 
   for (const { _id, count } of rows) {
@@ -66,18 +66,21 @@ export function createStatsService({ statsRepository, clock = () => new Date() }
       const { start, end } = resolveRange(query);
 
       // Totals are current state (all time). Only the timeline follows the requested range.
-      const [activeUsers, declarationRows, reportRows, dayRows] = await Promise.all([
-        statsRepository.countActiveUsers(),
-        statsRepository.declarationsByTypeAndStatus(),
-        statsRepository.reportsByStatus(),
-        statsRepository.declarationsPerDay({ from: start, to: end }),
-      ]);
+      const [activeUsers, declarationRows, reportRows, correspondenceRows, dayRows] =
+        await Promise.all([
+          statsRepository.countActiveUsers(),
+          statsRepository.declarationsByTypeAndStatus(),
+          statsRepository.reportsByStatus(),
+          statsRepository.correspondencesByStatus(),
+          statsRepository.declarationsPerDay({ from: start, to: end }),
+        ]);
 
       return {
         range: { from: start, to: end },
         users: { active: activeUsers },
         declarations: summarizeDeclarations(declarationRows),
-        reports: summarizeReports(reportRows),
+        reports: summarizeByStatus(reportRows, REPORT_STATUS_VALUES),
+        correspondences: summarizeByStatus(correspondenceRows, CORRESPONDENCE_STATUS_VALUES),
         timeline: dayRows.map((row) => ({ date: row._id, created: row.count })),
       };
     },

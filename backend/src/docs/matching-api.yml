@@ -746,6 +746,8 @@ components:
             - verification_requested
             - object_recovered
             - correspondence_closed
+            - report_treated
+            - declaration_moderated
           example: new_correspondence
         message:
           type: string

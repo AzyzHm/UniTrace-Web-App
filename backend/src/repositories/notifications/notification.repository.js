@@ -19,6 +19,7 @@ export function createNotificationRepository() {
         { read: true },
         { new: true },
       ).lean(),
+    deleteAllForUser: (userId) => Notification.deleteMany({ user: userId }),
     markAllRead: (userId) => Notification.updateMany({ user: userId, read: false }, { read: true }),
   };
 }

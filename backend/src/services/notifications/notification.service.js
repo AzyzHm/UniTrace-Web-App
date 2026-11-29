@@ -29,6 +29,8 @@ export function createNotificationService({ notificationRepository, logger }) {
       return updated;
     },
 
+    removeAllForUser: (userId) => notificationRepository.deleteAllForUser(userId),
+
     markAllRead: (user) => notificationRepository.markAllRead(user._id),
   };
 }

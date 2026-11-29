@@ -90,7 +90,8 @@ Errors: `409` when trying to delete yourself or another admin, `404` for an unkn
 - Without `from` and `to`, the last 30 days are used. The range can be at most 366 days.
 - Totals (users, declarations, reports) are current and not limited by the range.
 - `timeline` lists the declarations created per day within the range.
-- `matches` and `recovered` count declarations in the `matched` and `resolved` statuses.
+- `correspondences` gives the total number of matches and the number per status.
+- `declarations.recovered` counts the declarations in the `resolved` status.
 
 Errors: `400` if `from` is after `to`, if the range is too long, or if a date is not ISO.
 
