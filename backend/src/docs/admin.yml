@@ -1,0 +1,318 @@
+paths:
+  /api/v1/reports:
+    post:
+      tags: [Reports]
+      summary: Report a declaration
+      description: Any logged-in user. Not your own declaration, and one open report per declaration.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateReportRequest' }
+      responses:
+        '201':
+          description: Report created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportEnvelope' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { description: 'Your own declaration, or suspended account.' }
+        '404': { description: Declaration not found or deleted. }
+        '409': { description: You already have an open report on it. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/admin/reports:
+    get:
+      tags: [Administration]
+      summary: List open reports
+      description: Admin only. Oldest first.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/AdminPage' }
+        - { $ref: '#/components/parameters/AdminLimit' }
+      responses:
+        '200':
+          description: One page of open reports.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reports: { type: array, items: { $ref: '#/components/schemas/Report' } }
+                  pagination: { $ref: '#/components/schemas/AdminPagination' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/admin/reports/{id}:
+    patch:
+      tags: [Administration]
+      summary: Treat or dismiss a report
+      description: Admin only. The author of the report receives a notification.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/AdminTargetId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TreatReportRequest' }
+      responses:
+        '200':
+          description: Report closed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportEnvelope' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { description: Report not found. }
+        '409': { description: Report already treated. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/admin/declarations/{id}/hide:
+    post:
+      tags: [Administration]
+      summary: Hide a declaration
+      description: Admin only. Written to the audit log. The owner is notified.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/AdminTargetId' }
+      requestBody: { $ref: '#/components/requestBodies/AdminReason' }
+      responses:
+        '200': { $ref: '#/components/responses/ModeratedDeclaration' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { description: Declaration not found. }
+        '409': { description: This status change is not allowed. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/admin/declarations/{id}/restore:
+    post:
+      tags: [Administration]
+      summary: Restore a hidden declaration
+      description: Admin only. Back to the status it had before hiding. The owner is notified.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/AdminTargetId' }
+      requestBody: { $ref: '#/components/requestBodies/AdminReason' }
+      responses:
+        '200': { $ref: '#/components/responses/ModeratedDeclaration' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { description: Declaration not found. }
+        '409': { description: The declaration is not hidden. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/admin/declarations/{id}:
+    delete:
+      tags: [Administration]
+      summary: Delete a declaration
+      description: Admin only. Written to the audit log. The owner is notified.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/AdminTargetId' }
+      requestBody: { $ref: '#/components/requestBodies/AdminReason' }
+      responses:
+        '204': { description: Declaration deleted. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { description: Declaration not found. }
+        '409': { description: This status change is not allowed. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/admin/users:
+    get:
+      tags: [Administration]
+      summary: List users
+      description: Admin only. Passwords are never returned.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/AdminPage' }
+        - { $ref: '#/components/parameters/AdminLimit' }
+      responses:
+        '200':
+          description: One page of users.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users: { type: array, items: { $ref: '#/components/schemas/AdminUser' } }
+                  pagination: { $ref: '#/components/schemas/AdminPagination' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/admin/users/{id}:
+    delete:
+      tags: [Administration]
+      summary: Delete a user
+      description: Admin only. The account is anonymized. This is permanent.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/AdminTargetId' }
+      requestBody: { $ref: '#/components/requestBodies/AdminReason' }
+      responses:
+        '204': { description: User deleted. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { description: User not found or already deleted. }
+        '409': { description: Your own account or another admin. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/admin/stats:
+    get:
+      tags: [Statistics]
+      summary: Dashboard statistics
+      description: |
+        Admin only. Totals are current. The timeline follows the range: last 30 days by default,
+        at most 366 days.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: The statistics.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+components:
+  parameters:
+    AdminTargetId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[0-9a-fA-F]{24}$' }
+    AdminPage:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    AdminLimit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+
+  requestBodies:
+    AdminReason:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [reason]
+            properties:
+              reason:
+                { type: string, minLength: 3, maxLength: 500, example: Looks like a fake listing }
+
+  responses:
+    AdminOnly:
+      description: Admin role required, or suspended account.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    ModeratedDeclaration:
+      description: The updated declaration.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              declaration: { $ref: '#/components/schemas/DeclarationOwnerView' }
+
+  schemas:
+    CreateReportRequest:
+      type: object
+      required: [declarationId, reason]
+      properties:
+        declarationId: { type: string, example: '665f2a7b9b1d8a0012a4c801' }
+        reason:
+          type: string
+          enum: [false_declaration, inappropriate_content, duplicate, incorrect_information, other]
+        comment: { type: string, maxLength: 500, nullable: true }
+    TreatReportRequest:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [treated, dismissed] }
+        resolution: { type: string, minLength: 3, maxLength: 500 }
+    Report:
+      type: object
+      properties:
+        id: { type: string }
+        declaration: { type: string }
+        reporter: { type: string }
+        reason: { type: string }
+        comment: { type: string, nullable: true }
+        status: { type: string, enum: [open, treated, dismissed] }
+        resolution: { type: string, nullable: true }
+        treatedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    ReportEnvelope:
+      type: object
+      properties:
+        report: { $ref: '#/components/schemas/Report' }
+    AdminUser:
+      type: object
+      properties:
+        id: { type: string }
+        username: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [user, admin] }
+        isEmailVerified: { type: boolean }
+        deletedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    AdminPagination:
+      type: object
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+    StatsCounts:
+      type: object
+      properties:
+        total: { type: integer }
+        byStatus: { type: object, additionalProperties: { type: integer } }
+    StatsResponse:
+      type: object
+      properties:
+        range:
+          type: object
+          properties:
+            from: { type: string, format: date-time }
+            to: { type: string, format: date-time }
+        users:
+          type: object
+          properties:
+            active: { type: integer }
+        declarations:
+          type: object
+          properties:
+            total: { type: integer }
+            byType: { type: object, additionalProperties: { type: integer } }
+            byStatus: { type: object, additionalProperties: { type: integer } }
+            recovered: { type: integer }
+        reports: { $ref: '#/components/schemas/StatsCounts' }
+        correspondences: { $ref: '#/components/schemas/StatsCounts' }
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string, example: '2026-11-05' }
+              created: { type: integer }
