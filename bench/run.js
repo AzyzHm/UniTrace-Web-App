@@ -7,8 +7,6 @@ const MODELS = {
   'minilm-ml': { id: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', q: '', p: '' },
   'e5-base':   { id: 'Xenova/multilingual-e5-base', q: 'query: ', p: 'passage: ' },
   'labse':     { id: 'Xenova/LaBSE', q: '', p: '' },
-  'bge-m3':    { id: 'Xenova/bge-m3', q: '', p: '' },
-  'minilm-en': { id: 'Xenova/all-MiniLM-L6-v2', q: '', p: '' },
 };
 
 const key = process.argv[2];

@@ -1,6 +1,6 @@
 // Prints the two tables of section 7, ready to copy into the Word file.
 const fs = require('fs');
-const order = ['e5-small', 'minilm-ml', 'e5-base', 'labse', 'bge-m3', 'minilm-en'];
+const order = ['e5-small', 'minilm-ml', 'e5-base', 'labse'];
 const rows = order.map(k => fs.existsSync(`results/${k}.json`) ? JSON.parse(fs.readFileSync(`results/${k}.json`)) : null).filter(Boolean);
 const name = r => r.model.replace('Xenova/', '');
 console.log('\nTable 1 - global results');
