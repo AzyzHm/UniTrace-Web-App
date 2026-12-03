@@ -10,7 +10,7 @@ import {
 import { MATCHING_CONFIG } from '../../constants/matching/matching-config.js';
 import { NOTIFICATION_TYPE as N } from '../../constants/notifications/notification.js';
 import { calculateScore, passesThreshold } from './scoring.js';
-import { buildEmbeddingText } from './text-normalizer.js';
+import { buildEmbeddingText, normalizeText } from './text-normalizer.js';
 
 const EMPTY_REACTIONS = () => ({
   lost: { decision: null, comment: null, at: null },
@@ -42,6 +42,19 @@ export function createMatchingService({
       set.textVector = await embeddingService.embedText(text);
       set.textHash = hash;
     }
+    // Location: same logic as the text, recomputed only when the place changed.
+    const locationText = normalizeText(decl.location ?? '');
+    const locationHash = locationText
+      ? crypto.createHash('sha1').update(locationText).digest('hex')
+      : null;
+    if (locationText && (!emb?.locationVector?.length || emb.locationHash !== locationHash)) {
+      set.locationVector = await embeddingService.embedText(locationText);
+      set.locationHash = locationHash;
+    } else if (!locationText && emb?.locationVector?.length) {
+      unset.locationVector = 1;
+      unset.locationHash = 1;
+    }
+
     if (decl.picture && emb?.imageSource !== decl.picture) {
       try {
         set.imageVector = await embeddingService.embedImage(decl.picture);
@@ -63,6 +76,9 @@ export function createMatchingService({
     return {
       declaration: decl,
       textVector: set.textVector ?? emb.textVector,
+      locationVector: unset.locationVector
+        ? undefined
+        : (set.locationVector ?? emb?.locationVector),
       imageVector: unset.imageVector ? undefined : (set.imageVector ?? emb?.imageVector),
     };
   }
