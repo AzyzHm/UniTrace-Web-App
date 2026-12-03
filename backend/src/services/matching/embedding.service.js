@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { MATCHING_CONFIG } from '../../constants/matching/matching-config.js';
 
 export function createEmbeddingService({ pictureStorage, logger, config = MATCHING_CONFIG }) {
@@ -42,7 +43,10 @@ export function createEmbeddingService({ pictureStorage, logger, config = MATCHI
 
       await loadImage();
       const t = await transformers();
-      const image = await t.RawImage.read(filePath);
+      // We read the file ourselves: RawImage.read() leaves an unhandled rejection
+      // when the file disappears during the read. Here the error reaches the caller.
+      const buffer = await readFile(filePath);
+      const image = await t.RawImage.fromBlob(new Blob([buffer]));
       const { image_embeds } = await imageModel(await imageProcessor(image));
       const vector = Array.from(image_embeds.data);
       const norm = Math.sqrt(vector.reduce((s, x) => s + x * x, 0)) || 1;
