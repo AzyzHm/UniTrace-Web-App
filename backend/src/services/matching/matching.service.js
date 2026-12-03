@@ -76,7 +76,9 @@ export function createMatchingService({
     return {
       declaration: decl,
       textVector: set.textVector ?? emb.textVector,
-      locationVector: unset.locationVector ? undefined : (set.locationVector ?? emb?.locationVector),
+      locationVector: unset.locationVector
+        ? undefined
+        : (set.locationVector ?? emb?.locationVector),
       imageVector: unset.imageVector ? undefined : (set.imageVector ?? emb?.imageVector),
     };
   }
